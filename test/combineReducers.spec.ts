@@ -272,6 +272,27 @@ describe('Utils', () => {
       console.error = preSpy
     })
 
+    it('warns about unexpected keys when a reducer is named hasOwnProperty', () => {
+      const preSpy = console.error
+      const spy = vi.fn()
+      console.error = spy
+
+      const reducer = combineReducers({
+        hasOwnProperty(state = 'initial') {
+          return state
+        }
+      })
+
+      reducer({ unexpected: 1 } as never, { type: '' })
+
+      expect(spy.mock.calls[0][0]).toMatch(
+        /Unexpected key "unexpected".*instead: "hasOwnProperty"/
+      )
+
+      spy.mockClear()
+      console.error = preSpy
+    })
+
     it('only warns for unexpected keys once', () => {
       const preSpy = console.error
       const spy = vi.fn()
