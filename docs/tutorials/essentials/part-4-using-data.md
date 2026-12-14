@@ -1345,6 +1345,9 @@ export const AddPostForm = () => {
 
     e.currentTarget.reset()
   }
+
+  // omit rendering logic
+}
 ```
 
 Finally, it also doesn't make sense to allow the current user to edit posts defined by _other_ users. We can update the `<SinglePostPage>` to only show an "Edit Post" button if the post author ID matches the current user ID:
@@ -1447,8 +1450,7 @@ const postsSlice = createSlice({
   name: 'posts',
   initialState,
   reducers: {
-    postAdded: {
-      // omit postAdded and other case reducers
+    // omit postAdded and other case reducers
   },
   // highlight-start
   extraReducers: (builder) => {
