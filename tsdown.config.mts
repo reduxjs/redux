@@ -76,37 +76,6 @@ export default defineConfig((options): UserConfig[] => {
       format: ['esm'],
       outExtensions: () => ({ js: '.mjs' })
     },
-    // Support Webpack 4 by pointing `"module"` to a file with a `.js` extension
-    {
-      ...commonOptions,
-      name: 'Legacy ESM, Webpack 4',
-      entry: { 'redux.legacy-esm': 'src/index.ts' },
-      format: ['esm'],
-      target: ['es2017'],
-      outExtensions: () => ({ js: '.js' })
-    },
-    // Browser-ready ESM, production + minified
-    {
-      ...commonOptions,
-      name: 'Browser-ready ESM',
-      entry: {
-        'redux.browser': 'src/index.ts'
-      },
-      platform: 'browser',
-      env: {
-        NODE_ENV: 'production'
-      },
-      format: ['esm'],
-      outExtensions: () => ({ js: '.mjs' }),
-      minify: true
-    },
-    {
-      ...commonOptions,
-      name: 'CJS',
-      format: ['cjs'],
-      outDir: './dist/cjs/',
-      outExtensions: () => ({ js: '.cjs' })
-    },
     {
       ...commonOptions,
       name: 'Type definitions',

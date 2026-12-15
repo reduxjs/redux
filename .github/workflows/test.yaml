@@ -24,6 +24,8 @@ jobs:
               - 'test/**'
               - '.github/**/*.yaml'
               - 'tsdown.config.mts'
+              - 'package.json'
+              - 'scripts/**'
               - 'pnpm-lock.yaml'
 
   build:
@@ -221,9 +223,37 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Note: We currently expect "FalseESM" failures for Node16 + `moduleResolution: "node16"
       - name: Run are-the-types-wrong
-        run: pnpm exec attw ./package.tgz --format table --ignore-rules false-esm
+        run: pnpm exec attw ./package.tgz --format table --profile esm-only
+
+      - name: Check packed package with publint
+        run: pnpm exec publint ./package.tgz --strict
+
+  test-esm-package:
+    name: Test ESM package on Node ${{ matrix.node }}
+    needs: [build]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.19.0', '22.12.0', '24.x']
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@84cb39b217b10273981911c288cd62326dc7c6d2 # v2.0.2
+        with:
+          install: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: package
+          path: .
+      - run: pnpm test:package
 
   test-published-artifact:
     name: Test Published Artifact ${{ matrix.example }}
@@ -292,6 +322,9 @@ jobs:
       - name: Check folder contents
         working-directory: ${{ runner.temp }}/redux-toolkit/examples/publish-ci/${{ matrix.example }}
         run: ls -l .
+
+      - name: Prepare Redux 6 consumer fixtures
+        run: node scripts/preparePublishCi.mjs "$RUNNER_TEMP/redux-toolkit/examples/publish-ci/${{ matrix.example }}"
 
       - name: Install build artifact
         working-directory: ${{ runner.temp }}/redux-toolkit/examples/publish-ci/${{ matrix.example }}

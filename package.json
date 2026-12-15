@@ -4,7 +4,10 @@
   "description": "A JS library for predictable and maintainable global state management",
   "license": "MIT",
   "homepage": "https://redux.js.org",
-  "repository": "github:reduxjs/redux",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reduxjs/redux.git"
+  },
   "bugs": "https://github.com/reduxjs/redux/issues",
   "keywords": [
     "redux",
@@ -23,15 +26,13 @@
     "Dan Abramov <dan.abramov@me.com> (https://github.com/gaearon)",
     "Andrew Clark <acdlite@me.com> (https://github.com/acdlite)"
   ],
-  "main": "dist/cjs/redux.cjs",
-  "module": "dist/redux.legacy-esm.js",
+  "main": "dist/redux.mjs",
   "types": "dist/redux.d.mts",
   "exports": {
     "./package.json": "./package.json",
     ".": {
       "types": "./dist/redux.d.mts",
-      "import": "./dist/redux.mjs",
-      "default": "./dist/cjs/redux.cjs"
+      "default": "./dist/redux.mjs"
     }
   },
   "files": [
@@ -51,7 +52,8 @@
     "build": "pnpm clean && tsdown --config-loader unrun && tsx scripts/stripSourcemapFileField.mts",
     "prepublishOnly": "pnpm clean && pnpm format:check && pnpm lint && pnpm test",
     "prepack": "pnpm build",
-    "tsc": "tsc"
+    "tsc": "tsc",
+    "test:package": "node scripts/testPackage.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.3",
@@ -65,6 +67,7 @@
     "oxfmt": "^0.63.0",
     "oxlint": "^1.81.0",
     "pkg-pr-new": "^0.0.75",
+    "publint": "0.3.25",
     "rxjs": "^7.8.1",
     "tsdown": "^0.23.0",
     "tsx": "^4.23.13",

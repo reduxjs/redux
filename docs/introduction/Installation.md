@@ -84,4 +84,8 @@ npm install redux
 yarn add redux
 ```
 
-If you're not using a bundler, you can [access these files on unpkg](https://unpkg.com/redux/), download them, or point your package manager to them.
+### Redux 6 package format
+
+Redux 6 ships one ES module build and its TypeScript declarations. In Node.js, use `^20.19.0 || >=22.12.0`; these versions support both `import` and synchronous `require()` of ES modules. Older Node.js versions should continue using Redux 5.
+
+Bundlers resolve the same ES module in development and production. Configure your bundler to replace `process.env.NODE_ENV` for production builds. The separate CommonJS, legacy ESM, and browser-ready builds are removed, so update direct imports of those files to import from `redux` instead. Redux 6 no longer provides a preconfigured build for a browser script tag.
