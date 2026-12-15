@@ -1453,13 +1453,13 @@ const postsSlice = createSlice({
     // omit postAdded and other case reducers
   },
   // highlight-start
-  extraReducers: (builder) => {
+  extraReducers: builder => {
     // Pass the action creator to `builder.addCase()`
-    builder.addCase(userLoggedOut, (state) => {
+    builder.addCase(userLoggedOut, state => {
       // Clear out the list of posts whenever the user logs out
       return []
     })
-  },
+  }
   // highlight-end
 })
 ```
