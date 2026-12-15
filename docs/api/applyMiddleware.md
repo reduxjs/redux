@@ -24,6 +24,8 @@ The most common use case for middleware is to support asynchronous actions witho
 
 For example, [redux-thunk](https://github.com/reduxjs/redux-thunk) lets the action creators invert control by dispatching functions. They would receive [`dispatch`](Store.md#dispatchaction) as an argument and may call it asynchronously. Such functions are called _thunks_. Another example of middleware is [redux-promise](https://github.com/acdlite/redux-promise). It lets you dispatch a [Promise](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Promise) async action, and dispatches a normal action when the Promise resolves.
 
+Starting in Redux 6, `thunk` and `withExtraArgument` are exported from `redux`. With Redux 5, import them from `redux-thunk` instead. Use `withExtraArgument(value)` in place of `thunk` to pass `value` as the third argument of every thunk. The `ThunkAction`, `ThunkDispatch`, `ThunkActionDispatch` and `ThunkMiddleware` types are also exported from `redux`, with the same definitions as redux-thunk 3.1.
+
 The original Redux [`createStore`](createStore.md) method does not understand what middleware are out of the box - it has to be configured with `applyMiddleware` to add that behavior.
 
 ## Arguments
@@ -71,8 +73,7 @@ store.dispatch({
 #### Example: Using Thunk Middleware for Async Actions
 
 ```js
-import { createStore, combineReducers, applyMiddleware } from 'redux'
-import { thunk } from 'redux-thunk'
+import { createStore, combineReducers, applyMiddleware, thunk } from 'redux'
 import * as reducers from './reducers'
 
 const reducer = combineReducers(reducers)
