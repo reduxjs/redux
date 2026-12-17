@@ -1009,7 +1009,10 @@ Then, in `<Navbar>`, we can use the new query hook to automatically fetch some n
 // omit other imports
 
 // highlight-next-line
-import { allNotificationsRead, useGetNotificationsQuery } from './notificationsSlice'
+import {
+  allNotificationsRead,
+  useGetNotificationsQuery
+} from './notificationsSlice'
 
 export const NotificationsList = () => {
   const dispatch = useAppDispatch()
@@ -1020,12 +1023,12 @@ export const NotificationsList = () => {
     dispatch(allNotificationsRead())
   })
 
-  const renderedNotifications = notifications.map((notification) => {
+  const renderedNotifications = notifications.map(notification => {
     const notificationClassname = classnames('notification', {
       // highlight-next-line
       // new: notification.isNew,
     })
-  }
+  })
 
   // omit rendering
 }
@@ -1156,7 +1159,11 @@ Then we can read that metadata lookup table into `<NotificationsList>`, and look
 
 ```ts title="features/notifications/NotificationsList.tsx"
 // highlight-next-line
-import { allNotificationsRead, useGetNotificationsQuery, selectMetadataEntities } from './notificationsSlice'
+import {
+  allNotificationsRead,
+  useGetNotificationsQuery,
+  selectMetadataEntities
+} from './notificationsSlice'
 
 export const NotificationsList = () => {
   const dispatch = useAppDispatch()
@@ -1168,19 +1175,18 @@ export const NotificationsList = () => {
     dispatch(allNotificationsRead())
   })
 
-  const renderedNotifications = notifications.map((notification) => {
-
-      // highlight-start
-      // Get the metadata object matching this notification
+  const renderedNotifications = notifications.map(notification => {
+    // highlight-start
+    // Get the metadata object matching this notification
     const metadata = notificationsMetadata[notification.id]
     const notificationClassname = classnames('notification', {
       // re-enable the `isNew` check for styling
-      new: metadata.isNew,
+      new: metadata.isNew
     })
     // highlight-end
 
     // omit rendering
-  }
+  })
 }
 ```
 
@@ -1322,7 +1328,9 @@ import {
 // omit imports and other code
 
 // highlight-next-line
-const notificationsReceived = createAction<ServerNotification[]>('notifications/notificationsReceived')
+const notificationsReceived = createAction<ServerNotification[]>(
+  'notifications/notificationsReceived'
+)
 
 export const apiSliceWithNotifications = apiSlice.injectEndpoints({
   endpoints: builder => ({
@@ -1381,7 +1389,7 @@ export const { useGetNotificationsQuery } = apiSliceWithNotifications
 // highlight-start
 const matchNotificationsReceived = isAnyOf(
   notificationsReceived,
-  apiSliceWithNotifications.endpoints.getNotifications.matchFulfilled,
+  apiSliceWithNotifications.endpoints.getNotifications.matchFulfilled
 )
 // highlight-end
 
@@ -1390,15 +1398,14 @@ const matchNotificationsReceived = isAnyOf(
 const notificationsSlice = createSlice({
   name: 'notifications',
   initialState,
-  reducers: { /* omit reducers */  },
+  reducers: {/* omit reducers */},
   extraReducers(builder) {
     // highlight-next-line
     builder.addMatcher(matchNotificationsReceived, (state, action) => {
-     // omit logic
-    }
-  },
+      // omit logic
+    })
+  }
 })
-
 ```
 
 When the cache entry is added, we create a new `WebSocket` instance that will connect to the mock server backend.
