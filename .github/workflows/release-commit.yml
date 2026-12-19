@@ -1,7 +1,10 @@
 name: Release Commit
 
 on:
+  # Branches in this repo with an open PR would otherwise publish each commit
+  # twice, once per trigger, and pkg.pr.new rejects the second with a 409.
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
