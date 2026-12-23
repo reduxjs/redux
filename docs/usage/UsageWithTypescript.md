@@ -258,6 +258,7 @@ export const exampleMiddleware: Middleware<
   RootState
 > = storeApi => next => action => {
   const state = storeApi.getState() // correctly typed as RootState
+  return next(action)
 }
 ```
 
