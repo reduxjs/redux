@@ -12,7 +12,7 @@ Redux has a mixed heritage. It is similar to some patterns and technologies, but
 
 Dan Abramov (author of Redux) wrote Redux while working on his React Europe talk called [“Hot Reloading with Time Travel”](https://www.youtube.com/watch?v=xsSnOQynTHs). His goal was to create a state management library with a minimal API but completely predictable behavior. Redux makes it possible to implement logging, hot reloading, time travel, universal apps, record and replay, without any buy-in from the developer.
 
-Dan talked about some of his intent and approach in [Changelog episode 187](https://changelog.com/187).
+Dan talked about some of his intent and approach in [Changelog episode 187](https://changelog.com/podcast/187).
 
 ## Influences
 
