@@ -272,6 +272,27 @@ describe('Utils', () => {
       console.error = preSpy
     })
 
+    it('handles reducer maps without an Object prototype when warning about unexpected keys', () => {
+      const preSpy = console.error
+      const spy = vi.fn()
+      console.error = spy
+
+      const reducers = Object.create(null) as {
+        value: Reducer<number, Action>
+      }
+      reducers.value = (state = 0) => state
+
+      const reducer = combineReducers(reducers)
+      reducer({ value: 1, extra: true } as unknown as { value: number }, {
+        type: 'TEST'
+      })
+
+      expect(spy).toHaveBeenCalledWith(
+        expect.stringContaining('Unexpected key "extra"')
+      )
+      console.error = preSpy
+    })
+
     it('only warns for unexpected keys once', () => {
       const preSpy = console.error
       const spy = vi.fn()
