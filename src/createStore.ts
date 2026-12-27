@@ -137,8 +137,8 @@ export function createStore<
   let currentState: S | PreloadedState | undefined = preloadedState as
     | PreloadedState
     | undefined
-  let currentListeners: Map<number, ListenerCallback> | null = new Map()
-  let nextListeners = currentListeners
+  let currentListeners: Map<number, ListenerCallback> | null = null
+  let nextListeners = new Map<number, ListenerCallback>()
   let listenerIdCounter = 0
   let isDispatching = false
 
@@ -238,7 +238,6 @@ export function createStore<
 
       ensureCanMutateNextListeners()
       nextListeners.delete(listenerId)
-      currentListeners = null
     }
   }
 
@@ -301,10 +300,17 @@ export function createStore<
       isDispatching = false
     }
 
-    const listeners = (currentListeners = nextListeners)
-    listeners.forEach(listener => {
-      listener()
-    })
+    // Only active notifications need a snapshot. A nested dispatch may
+    // finish while its caller is still iterating the same map.
+    const previousListeners = currentListeners
+    currentListeners = nextListeners
+    try {
+      currentListeners.forEach(listener => {
+        listener()
+      })
+    } finally {
+      currentListeners = previousListeners
+    }
     return action
   }
 

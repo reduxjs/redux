@@ -422,6 +422,31 @@ describe('createStore', () => {
     expect(listener4.mock.calls.length).toBe(1)
   })
 
+  it('preserves the outer snapshot after a nested dispatch returns', () => {
+    const store = createStore((state: number = 0) => state + 1)
+    const original = vi.fn()
+    const added = vi.fn()
+    let nested = false
+
+    store.subscribe(() => {
+      if (!nested) {
+        nested = true
+        store.dispatch({ type: 'nested' })
+        unsubscribe()
+        store.subscribe(added)
+      }
+    })
+    const unsubscribe = store.subscribe(original)
+
+    store.dispatch({ type: 'outer' })
+    expect(original).toHaveBeenCalledTimes(2)
+    expect(added).not.toHaveBeenCalled()
+
+    store.dispatch({ type: 'next' })
+    expect(original).toHaveBeenCalledTimes(2)
+    expect(added).toHaveBeenCalledTimes(1)
+  })
+
   it('provides an up-to-date state when a subscriber is notified', async () => {
     const store = createStore(reducers.todos)
 
