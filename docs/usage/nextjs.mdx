@@ -282,7 +282,7 @@ You need this pattern whenever the data belongs to a single route: a product det
 
 Shown below is a `ProductName` example component that uses the Redux store to manage the mutable name of a product. The `ProductName` component is part of a product detail route. In order to ensure that we have the correct name in the store we need to set the value in the store any time the `ProductName` component is initially rendered, which happens on any route change to the product detail route.
 
-The example combines several files. Each `// file:` comment marks the path that the following code should be saved to.
+The example combines several files. Each `// file:` comment marks the path that the following code should be saved to. The route uses two local products so you can try the navigation without an API. In an application, load the product from your data source instead. Keep the `StoreProvider` from the earlier example in the layout above this route.
 
 ```ts title="app/ProductName.tsx"
 // file: lib/features/product/productSlice.ts noEmit
@@ -372,9 +372,45 @@ export default function ProductName({ product }: { product: Product }) {
     />
   )
 }
+
+// file: app/products/[id]/page.tsx
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import ProductName from '../../ProductName'
+import type { Product } from '../../../lib/features/product/productSlice'
+
+const products: Record<string, Product> = {
+  '1': { name: 'First product' },
+  '2': { name: 'Second product' }
+}
+
+export default async function ProductPage({
+  params
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
+  const product = products[id]
+
+  if (!product) {
+    notFound()
+  }
+
+  return (
+    <>
+      <nav>
+        <Link href="/products/1">Product 1</Link>{' '}
+        <Link href="/products/2">Product 2</Link>
+      </nav>
+      <ProductName key={id} product={product} />
+    </>
+  )
+}
 ```
 
-Here we are using the same initialization pattern as before, of dispatching actions to the store, to set the route-specific data. The `initialized` ref is used to ensure that the store is only initialized once per route change.
+The `key={id}` gives each product a fresh `ProductName` component and `initialized` ref, even if React would otherwise reuse the component during navigation. The first render dispatches `initializeProduct` before reading from the store. Later renders for the same product keep the ref, so typing in the input does not reset the name.
+
+To try it, open `/products/1`, edit its name, then follow the link to product 2. The input should show `Second product`, rather than the edited name from product 1. Global state in the layout's store, such as a shopping cart, remains intact because the store itself is not recreated.
 
 It is worth noting that initializing the store with a `useEffect` would not work because `useEffect` only runs on the client. This would result in hydration errors or flicker because the result from a server side render would not match the result from the client side render.
 
