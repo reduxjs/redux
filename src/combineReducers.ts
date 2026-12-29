@@ -174,6 +174,14 @@ export default function combineReducers(reducers: {
       }
     }
 
+    // Other non-object states (a number, an array) already fall back
+    // to each slice's initial state above with a warning; null used
+    // to crash here instead, e.g. a null preloadedState from
+    // serialized hydration data
+    if (state === null) {
+      state = {} as StateFromReducersMapObject<typeof reducers>
+    }
+
     let hasChanged = false
     const nextState: StateFromReducersMapObject<typeof reducers> = {}
     for (let i = 0; i < finalReducerKeys.length; i++) {

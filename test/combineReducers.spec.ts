@@ -26,6 +26,35 @@ describe('Utils', () => {
       expect(s2).toEqual({ counter: 1, stack: ['a'] })
     })
 
+    it('treats a null state like an empty state instead of crashing', () => {
+      const reducer = combineReducers({
+        counter: (state: number = 0) => state,
+        stack: (state: any[] = []) => state
+      })
+
+      // e.g. a null preloadedState from serialized hydration data:
+      // other non-object states (number, array) already fall back to
+      // each slice's initial state with a warning, null crashed with
+      // "Cannot read properties of null"
+      const preSpy = console.error
+      console.error = vi.fn()
+      try {
+        expect(
+          reducer(null as unknown as { counter: number; stack: any[] }, {
+            type: 'increment'
+          })
+        ).toEqual({ counter: 0, stack: [] })
+        expect(
+          createStore(
+            reducer,
+            null as unknown as { counter: number; stack: any[] }
+          ).getState()
+        ).toEqual({ counter: 0, stack: [] })
+      } finally {
+        console.error = preSpy
+      }
+    })
+
     it('ignores all props which are not a function', () => {
       // we double-cast because these conditions can only happen in a javascript setting
       const reducer = combineReducers({
