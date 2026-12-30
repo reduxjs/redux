@@ -290,13 +290,19 @@ export function createStore<
       )
     }
 
+    return dispatchToReducer(action)
+  }
+
+  function dispatchToReducer(action: A, nextReducer = currentReducer) {
     if (isDispatching) {
       throw new Error('Reducers may not dispatch actions.')
     }
 
     try {
       isDispatching = true
-      currentState = currentReducer(currentState, action)
+      currentState = nextReducer(currentState, action)
+      // Commit a replacement only after it succeeds, before notifying listeners.
+      currentReducer = nextReducer
     } finally {
       isDispatching = false
     }
@@ -326,13 +332,14 @@ export function createStore<
       )
     }
 
-    currentReducer = nextReducer as unknown as Reducer<S, A, PreloadedState>
-
     // This action has a similar effect to ActionTypes.INIT.
     // Any reducers that existed in both the new and old rootReducer
     // will receive the previous state. This effectively populates
     // the new state tree with any relevant data from the old one.
-    dispatch({ type: ActionTypes.REPLACE } as A)
+    dispatchToReducer(
+      { type: ActionTypes.REPLACE } as A,
+      nextReducer as unknown as Reducer<S, A, PreloadedState>
+    )
   }
 
   /**

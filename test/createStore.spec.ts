@@ -726,6 +726,39 @@ describe('createStore', () => {
     expect(() => store.subscribe(undefined)).toThrow()
   })
 
+  it('keeps the working reducer if the replacement fails to initialize', () => {
+    const store = createStore((state: number = 0, action: Action) =>
+      action.type === 'increment' ? state + 1 : state
+    )
+    const listener = vi.fn()
+    store.subscribe(listener)
+
+    expect(() =>
+      store.replaceReducer(() => {
+        throw new Error('failed to initialize')
+      })
+    ).toThrow('failed to initialize')
+
+    expect(listener).not.toHaveBeenCalled()
+    store.dispatch({ type: 'increment' })
+    expect(store.getState()).toBe(1)
+    expect(listener).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the new reducer if a listener throws after replacement', () => {
+    const store = createStore((state: number = 0) => state)
+    const unsubscribe = store.subscribe(() => {
+      throw new Error('listener failed')
+    })
+
+    expect(() => store.replaceReducer((state = 0) => state + 1)).toThrow(
+      'listener failed'
+    )
+    unsubscribe()
+    store.dispatch({ type: 'increment' })
+    expect(store.getState()).toBe(2)
+  })
+
   describe('Symbol.observable interop point', () => {
     it('should exist', () => {
       const store = createStore(() => {})
