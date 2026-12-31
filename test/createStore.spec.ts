@@ -714,6 +714,101 @@ describe('createStore', () => {
     expect(() => store.replaceReducer(() => [])).not.toThrow()
   })
 
+  it('does not replace the reducer when replaceReducer is called while the reducer is executing', () => {
+    type State = { count: number }
+    const oldReducer: Reducer<State, Action> = (state = { count: 0 }, action) =>
+      action.type === 'INC' ? { count: state.count + 1 } : state
+    const newReducer: Reducer<State, Action> = (
+      state = { count: 100 },
+      action
+    ) => (action.type === 'INC' ? { count: state.count + 10 } : state)
+
+    let store: Store<State, Action>
+    let replaceError: unknown
+    const swappingReducer: Reducer<State, Action> = (state, action) => {
+      if (action.type === 'SWAP') {
+        try {
+          store.replaceReducer(newReducer)
+        } catch (e) {
+          replaceError = e
+        }
+        return { count: 5 }
+      }
+      return oldReducer(state, action)
+    }
+    store = createStore(swappingReducer)
+
+    store.dispatch({ type: 'SWAP' })
+    expect(replaceError).toBeInstanceOf(Error)
+    expect((replaceError as Error).message).toMatch(
+      /may not call store\.replaceReducer\(\) while the reducer is executing/
+    )
+    expect(store.getState()).toEqual({ count: 5 })
+
+    // The failed replacement must not take effect on the next dispatch.
+    store.dispatch({ type: 'INC' })
+    expect(store.getState()).toEqual({ count: 6 })
+  })
+
+  it('keeps the previous reducer when the next reducer throws during replaceReducer', () => {
+    type State = { count: number }
+    const oldReducer: Reducer<State, Action> = (state = { count: 0 }, action) =>
+      action.type === 'INC' ? { count: state.count + 1 } : state
+    let shouldThrow = true
+    const newReducer: Reducer<State, Action> = (
+      state = { count: 100 },
+      action
+    ) => {
+      if (shouldThrow) {
+        shouldThrow = false
+        throw new Error('next reducer failed to initialize')
+      }
+      return action.type === 'INC' ? { count: state.count + 10 } : state
+    }
+
+    const store = createStore(oldReducer)
+    const listener = vi.fn()
+    store.subscribe(listener)
+    store.dispatch({ type: 'INC' })
+    expect(store.getState()).toEqual({ count: 1 })
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    expect(() => store.replaceReducer(newReducer)).toThrow(
+      'next reducer failed to initialize'
+    )
+    expect(store.getState()).toEqual({ count: 1 })
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    // The store must still be driven by the previous reducer.
+    store.dispatch({ type: 'INC' })
+    expect(store.getState()).toEqual({ count: 2 })
+  })
+
+  it('keeps the next reducer when a listener throws during replaceReducer', () => {
+    type State = { count: number }
+    const oldReducer: Reducer<State, Action> = (state = { count: 0 }, action) =>
+      action.type === 'INC' ? { count: state.count + 1 } : state
+    const newReducer: Reducer<State, Action> = (
+      state = { count: 100 },
+      action
+    ) => (action.type === 'INC' ? { count: state.count + 10 } : state)
+
+    const store = createStore(oldReducer)
+    let shouldThrow = true
+    store.subscribe(() => {
+      if (shouldThrow) {
+        shouldThrow = false
+        throw new Error('listener failed')
+      }
+    })
+
+    // The REPLACE dispatch updated the state before notifying listeners,
+    // so the replacement has taken effect even though a listener threw.
+    expect(() => store.replaceReducer(newReducer)).toThrow('listener failed')
+    store.dispatch({ type: 'INC' })
+    expect(store.getState()).toEqual({ count: 10 })
+  })
+
   it('throws if listener is not a function', () => {
     const store = createStore(reducers.todos)
     // @ts-expect-error

@@ -141,6 +141,11 @@ export function createStore<
   let nextListeners = currentListeners
   let listenerIdCounter = 0
   let isDispatching = false
+  // Whether the most recent dispatch failure came from the reducer itself,
+  // as opposed to a listener notified after the state had been updated.
+  // replaceReducer uses this to decide whether a failed replacement can be
+  // rolled back without leaving the reducer and the state out of sync.
+  let dispatchThrewInReducer = false
 
   /**
    * This makes a shallow copy of currentListeners so we can use
@@ -294,17 +299,26 @@ export function createStore<
       throw new Error('Reducers may not dispatch actions.')
     }
 
+    dispatchThrewInReducer = false
     try {
       isDispatching = true
       currentState = currentReducer(currentState, action)
+    } catch (e) {
+      dispatchThrewInReducer = true
+      throw e
     } finally {
       isDispatching = false
     }
 
     const listeners = (currentListeners = nextListeners)
-    listeners.forEach(listener => {
-      listener()
-    })
+    try {
+      listeners.forEach(listener => {
+        listener()
+      })
+    } catch (e) {
+      dispatchThrewInReducer = false
+      throw e
+    }
     return action
   }
 
@@ -326,13 +340,36 @@ export function createStore<
       )
     }
 
+    if (isDispatching) {
+      throw new Error(
+        'You may not call store.replaceReducer() while the reducer is executing. ' +
+          'The reducer has already received the state as an argument. ' +
+          'Replace the reducer from a component or a change listener instead. ' +
+          'See https://redux.js.org/api/store#replacereducernextreducer for more details.'
+      )
+    }
+
+    const previousReducer = currentReducer
     currentReducer = nextReducer as unknown as Reducer<S, A, PreloadedState>
 
     // This action has a similar effect to ActionTypes.INIT.
     // Any reducers that existed in both the new and old rootReducer
     // will receive the previous state. This effectively populates
     // the new state tree with any relevant data from the old one.
-    dispatch({ type: ActionTypes.REPLACE } as A)
+    try {
+      dispatch({ type: ActionTypes.REPLACE } as A)
+    } catch (e) {
+      if (dispatchThrewInReducer) {
+        // The next reducer failed before producing a new state, so the
+        // replacement did not take effect. Restore the previous reducer
+        // instead of leaving the store driven by a reducer that never
+        // initialized against the current state. If a listener threw, the
+        // state was already updated by the next reducer and the
+        // replacement stands.
+        currentReducer = previousReducer
+      }
+      throw e
+    }
   }
 
   /**
