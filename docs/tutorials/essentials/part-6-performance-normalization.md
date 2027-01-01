@@ -148,7 +148,7 @@ As usual, we will add routes for these components in `<App>`:
 
 We'll also add another tab in `<Navbar>` that links to `/users` so that we can click and go to `<UsersList>`:
 
-```tsx title="app/Navbar.tsx"
+```tsx title="components/Navbar.tsx"
 export const Navbar = () => {
   // omit other logic
 
@@ -482,7 +482,7 @@ export const NotificationsList = () => {
 
 We also need to update the `<Navbar>` to add a "Notifications" tab, and a new button to fetch some notifications:
 
-```tsx title="app/Navbar.tsx"
+```tsx title="components/Navbar.tsx"
 // omit several imports
 
 import { logout } from '@/features/auth/authSlice'
@@ -728,7 +728,7 @@ Here's how the notifications tab looks now that we've got the "new/read" behavio
 
 The last thing we need to do before we move on is to add the badge on our "Notifications" tab in the navbar. This will show us the count of "Unread" notifications when we are in other tabs:
 
-```tsx title="app/Navbar.tsx"
+```tsx title="components/Navbar.tsx"
 // omit other imports
 
 // highlight-next-line

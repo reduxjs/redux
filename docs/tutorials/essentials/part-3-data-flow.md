@@ -73,7 +73,7 @@ Let's take a quick look at what the initial project contains:
   - `/api`
     - `client.ts`: a small `fetch` wrapper client that allows us to make HTTP GET and POST requests
     - `server.ts`: provides a fake REST API for our data. Our app will fetch data from these fake endpoints later.
-  - `/app`
+  - `/components`
     - `Navbar.tsx`: renders the top header and nav content
 
 If you load the app now, you should see the header and a welcome message, but no functionality.
