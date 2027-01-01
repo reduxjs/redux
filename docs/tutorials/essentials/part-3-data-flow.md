@@ -65,15 +65,16 @@ Once you've finished this tutorial, you'll probably want to try working on your 
 
 Let's take a quick look at what the initial project contains:
 
-- `/public`: base CSS styles and other static files like icons
+- `/public`: static files like icons
 - `/src`
   - `main.tsx`: the entry point file for the application, which renders the `<App>` component. In this example, it also sets up the fake REST API on page load.
   - `App.tsx`: the main application component. Renders the top navbar and handles client-side routing for the other content.
   - `index.css`: styles for the complete application
+  - `primitiveui.css`: Primitive UI base styles
   - `/api`
     - `client.ts`: a small `fetch` wrapper client that allows us to make HTTP GET and POST requests
     - `server.ts`: provides a fake REST API for our data. Our app will fetch data from these fake endpoints later.
-  - `/app`
+  - `/components`
     - `Navbar.tsx`: renders the top header and nav content
 
 If you load the app now, you should see the header and a welcome message, but no functionality.

@@ -157,7 +157,7 @@ export const PostsList = () => {
 
 And since we can now click through to a different page, it would also be helpful to have a link back to the main posts page in the `<Navbar>` component as well:
 
-```tsx title="app/Navbar.tsx"
+```tsx title="components/Navbar.tsx"
 // highlight-next-line
 import { Link } from 'react-router-dom'
 
