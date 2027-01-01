@@ -161,8 +161,8 @@ Hot module reloading lets you change a reducer while the app is running without 
 
 With Vite:
 
-```ts title="app/store.ts"
-import { combineReducers, configureStore } from '@reduxjs/toolkit'
+```ts title="app/rootReducer.ts"
+import { combineReducers } from '@reduxjs/toolkit'
 import todosReducer from '../features/todos/todosSlice'
 import filtersReducer from '../features/filters/filtersSlice'
 
@@ -171,15 +171,25 @@ const rootReducer = combineReducers({
   filters: filtersReducer
 })
 
+export default rootReducer
+```
+
+```ts title="app/store.ts"
+import { configureStore } from '@reduxjs/toolkit'
+import rootReducer from './rootReducer'
+
 export const store = configureStore({ reducer: rootReducer })
 
 if (import.meta.hot) {
-  import.meta.hot.accept(
-    ['../features/todos/todosSlice', '../features/filters/filtersSlice'],
-    () => store.replaceReducer(rootReducer)
-  )
+  import.meta.hot.accept('./rootReducer', newModule => {
+    if (newModule) {
+      store.replaceReducer(newModule.default)
+    }
+  })
 }
 ```
+
+The `rootReducer` imported at the top of the file still refers to the old module, so use the one Vite passes to the callback.
 
 With webpack the check is `module.hot` and the call is `module.hot.accept('./reducers', () => store.replaceReducer(rootReducer))`.
 
