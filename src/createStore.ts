@@ -368,8 +368,13 @@ export function createStore<
           }
         }
 
-        observeState()
         const unsubscribe = outerSubscribe(observeState)
+        try {
+          observeState()
+        } catch (error) {
+          unsubscribe()
+          throw error
+        }
         return { unsubscribe }
       },
 

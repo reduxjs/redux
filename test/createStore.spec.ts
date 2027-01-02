@@ -791,6 +791,60 @@ describe('createStore', () => {
       })
     })
 
+    it('observes dispatches made during the initial observable notification', () => {
+      const store = createStore((state: number = 0, action: Action) =>
+        action.type === 'increment' ? state + 1 : state
+      )
+      // @ts-expect-error
+      const observable = store[$$observable]()
+      const results: number[] = []
+
+      const subscription = observable.subscribe({
+        next(state: number) {
+          results.push(state)
+          if (state === 0) store.dispatch({ type: 'increment' })
+        }
+      })
+
+      expect(results).toEqual([0, 1])
+      expect(store.getState()).toBe(1)
+      store.dispatch({ type: 'increment' })
+      expect(results).toEqual([0, 1, 2])
+      subscription.unsubscribe()
+      store.dispatch({ type: 'increment' })
+      expect(results).toEqual([0, 1, 2])
+    })
+
+    it('observes reentrant initial dispatches through RxJS', () => {
+      const store = createStore((state: number = 0, action: Action) =>
+        action.type === 'increment' ? state + 1 : state
+      )
+      const observable: ObservableInput<number> = store
+      const results: number[] = []
+      const subscription = from(observable).subscribe(state => {
+        results.push(state)
+        if (state === 0) store.dispatch({ type: 'increment' })
+      })
+
+      expect(results).toEqual([0, 1])
+      subscription.unsubscribe()
+    })
+
+    it('removes the observable listener when its initial notification throws', () => {
+      const store = createStore((state: number = 0) => state)
+      // @ts-expect-error
+      const observable = store[$$observable]()
+      const error = new Error('initial notification failed')
+      const next = vi.fn(() => {
+        throw error
+      })
+
+      expect(() => observable.subscribe({ next })).toThrow(error)
+      expect(next).toHaveBeenCalledTimes(1)
+      expect(() => store.dispatch({ type: 'next' })).not.toThrow()
+      expect(next).toHaveBeenCalledTimes(1)
+    })
+
     it('should pass an integration test with no unsubscribe', () => {
       function foo(state = 0, action: Action) {
         return action.type === 'foo' ? 1 : state
