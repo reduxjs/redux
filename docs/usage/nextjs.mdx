@@ -188,7 +188,7 @@ export default function StoreProvider({
 }
 ```
 
-In this example code we are ensuring that this client component is re-render safe. The lazy initializer passed to `useState` runs only on the first render, so the store is created exactly once. This component will only be rendered once per request on the server, but might be re-rendered multiple times on the client if there are stateful client components located above this component in the tree, or if this component also contains other mutable state that causes a re-render.
+Passing `makeStore` as a lazy initializer to `useState` lets each mounted `StoreProvider` keep the same store across re-renders. In development [Strict Mode](https://react.dev/reference/react/useState#caveats), React may call the initializer twice and discard one result. Keep the initializer free of side effects outside the store it creates.
 
 :::tip Why Client Components?
 
